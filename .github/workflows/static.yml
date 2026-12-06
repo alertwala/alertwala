@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -44,8 +46,13 @@ jobs:
           git config user.name "AlertWala Bot"
           git config user.email "bot@alertwala.com"
           git add .
-          git diff --staged --quiet || git commit -m "Auto-update: New Sarkari Notifications"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-update: New Sarkari Notifications [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          else
+            echo "No new changes to commit."
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
