@@ -20,7 +20,6 @@ jobs:
   scrape-and-deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
 
     steps:
@@ -51,7 +50,10 @@ jobs:
           git add -A
           if ! git diff --staged --quiet; then
             git commit -m "Auto-update: New Sarkari Notifications [skip ci]"
-            git pull --rebase --autostash origin main
+            if ! git pull --rebase --autostash origin main; then
+              git rebase --abort
+              git pull --rebase --autostash origin main
+            fi
             git push origin main
           else
             echo "No new changes to commit."
